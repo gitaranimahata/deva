@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>How Old Are You</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #ff758c, #ff7eb3, #ffe29f, #a8edea);
+  background-size: 400% 400%;
+  animation: gradientBG 15s ease infinite;
+  color: white;
+  text-align: center;
+}
+@keyframes gradientBG {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.page { display: none; min-height: 100vh; padding: 40px 20px; }
+.active { display: block; }
+button {
+  padding: 12px 25px;
+  margin: 10px;
+  font-size: 16px;
+  border: none;
+  border-radius: 25px;
+  cursor: pointer;
+  background: linear-gradient(45deg, #ff9a9e, #fad0c4);
+  color: #333;
+  transition: transform 0.2s, background 0.3s;
+}
+button:hover {
+  transform: scale(1.1);
+  background: linear-gradient(45deg, #fbc2eb, #a6c1ee);
+}
+input {
+  padding: 10px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: none;
+  width: 80px;
+  text-align: center;
+}
+img { max-width: 250px; margin-top: 20px; border-radius: 15px; box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+#muteBtn { position: fixed; top: 10px; right: 10px; z-index: 999; background: rgba(255,255,255,0.8); border-radius: 50%; font-size: 20px; padding: 5px 10px; }
+</style>
+</head>
+<body>
+
+<!-- Embedded YouTube Music -->
+<iframe id="musicFrame" width="0" height="0" src="https://www.youtube.com/embed/yvGVGIxF_ik?autoplay=1&loop=1&playlist=yvGVGIxF_ik" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+<button id="muteBtn" onclick="toggleMute()">🔊</button>
+
+<!-- Page 1 -->
+<div id="page1" class="page active">
+<h1>How old are you?</h1>
+<p>Enter your age</p>
+<input type="number" id="age" />
+<br><br>
+<button onclick="checkAge()">Open</button>
+<p id="ageMsg"></p>
+</div>
+
+<!-- Page 2 -->
+<div id="page2" class="page">
+<h1>Choose One</h1>
+<button onclick="openPage('study')">Study</button>
+<button onclick="openPage('love')">Love</button>
+<button onclick="openPage('future')">Future</button>
+</div>
+
+<!-- Study -->
+<div id="study" class="page">
+<h1>You are a good student Deva 📚</h1>
+<img src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png">
+<br>
+<button onclick="goBack()">Back</button>
+</div>
+
+<!-- Love -->
+<div id="love" class="page">
+<h1>You are in love Deva ❤</h1>
+<p id="loveQuestion">Want to know the name of your lover?</p>
+<img src="https://cdn-icons-png.flaticon.com/512/833/833472.png">
+<br>
+<button onclick="revealLove()">Yes, tell me</button>
+<br><br>
+<button onclick="goBack()">Back</button>
+</div>
+
+<!-- Love Reveal -->
+<div id="loveReveal" class="page">
+<h1>Thinking... 🤔</h1>
+<img src="https://cdn-icons-png.flaticon.com/512/4712/4712109.png">
+<p id="loverName"></p>
+<button onclick="goBackToLove()">Back</button>
+</div>
+
+<!-- Future -->
+<div id="future" class="page">
+<h1>You get successful future Deva 🌟</h1>
+<img src="https://cdn-icons-png.flaticon.com/512/190/190411.png">
+<br>
+<button onclick="goBack()">Back</button>
+</div>
+
+<script>
+let muted = false;
+
+function speak(text, rate=1, pitch=1, voiceName=''){
+  const msg = new SpeechSynthesisUtterance(text);
+  msg.rate = rate;
+  msg.pitch = pitch;
+  if(voiceName){
+    const voices = window.speechSynthesis.getVoices();
+    const voice = voices.find(v => v.name.includes(voiceName));
+    if(voice) msg.voice = voice;
+  }
+  window.speechSynthesis.speak(msg);
+}
+
+function toggleMute(){
+  muted=!muted;
+  document.getElementById('musicFrame').muted = muted;
+  document.getElementById('muteBtn').innerText = muted ? '🔇' : '🔊';
+}
+
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');}
+
+function checkAge(){
+  const age = document.getElementById('age').value;
+  if(age>=18){
+    showPage('page2');
+    speak('Welcome. Choose your path');
+  } else {
+    document.getElementById('ageMsg').innerText='Sorry, you must be 18 or older.';
+    speak('Sorry, you are not eligible');
+  }
+}
+
+function openPage(id){
+  showPage(id);
+  if(id==='study'){ speak('Study. You are a good student Deva'); }
+  if(id==='love'){ 
+    speak('Love. You are in love Deva', 1.2, 1.5);
+    // Sweet voice effect for question
+    speak('Want to know the name of your lover?', 0.9, 1.8, 'Google UK English Female');
+  }
+  if(id==='future'){ speak('Future. You get successful future Deva'); }
+}
+
+function goBack(){showPage('page2');}
+
+function revealLove(){
+  showPage('loveReveal');
+  setTimeout(()=>{
+    document.getElementById('loverName').innerText='The name of your lover is Personal Devi🥰😊';
+    speak('The name of your lover is Personal Devi',1,1.2);
+  },2000);
+}
+
+function goBackToLove(){showPage('love');}
+</script>
+
+</body>
+</html>
